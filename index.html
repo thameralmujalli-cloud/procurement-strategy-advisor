@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Procurement Strategy Advisor :: Before the RFP</title>
+<style>
+  :root{
+    --bg:#EFF2F7; --bgCover:#ECE7E1;
+    --teal:#0D8A8C; --tealDark:#076E70; --red:#C84042; --orange:#E19041;
+    --navy:#2C3F67; --purple:#7B4B94; --ink:#1F2A37; --inkSoft:#475569;
+    --rule:#D6D9DE; --white:#FFFFFF; --beige:#E2D9D0; --mint:#D5DED9;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Calibri','Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:980px;margin:0 auto;padding:24px 18px 60px}
+  header{background:var(--bgCover);padding:32px 28px;border-radius:8px;margin-bottom:24px;position:relative;overflow:hidden}
+  header::before{content:'';position:absolute;width:240px;height:240px;border-radius:50%;background:var(--beige);right:-80px;top:-90px}
+  header::after{content:'';position:absolute;width:120px;height:120px;border-radius:50%;background:var(--mint);right:60px;top:60px}
+  .series{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:6px;position:relative;z-index:1}
+  .partmark{font-size:13px;font-weight:700;color:var(--orange);letter-spacing:6px;margin-top:18px;position:relative;z-index:1}
+  h1{font-size:34px;font-weight:700;color:var(--ink);margin:6px 0 4px;position:relative;z-index:1;line-height:1.15}
+  .sub{font-size:18px;font-style:italic;color:var(--teal);margin:0 0 6px;position:relative;z-index:1}
+  .tag{font-size:13px;color:var(--inkSoft);position:relative;z-index:1;max-width:600px}
+
+  .progress{display:flex;gap:6px;margin-bottom:18px}
+  .pdot{flex:1;height:6px;background:var(--rule);border-radius:3px;transition:background .25s}
+  .pdot.done{background:var(--teal)}
+  .pdot.curr{background:var(--orange)}
+
+  .card{background:var(--white);border:1px solid var(--rule);border-radius:8px;padding:26px 28px;margin-bottom:18px}
+
+  .qlabel{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:5px;margin-bottom:8px}
+  .qtitle{font-size:22px;font-weight:700;color:var(--ink);margin:0 0 6px}
+  .qhelp{font-size:13px;color:var(--inkSoft);font-style:italic;margin:0 0 18px}
+
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{display:flex;align-items:flex-start;gap:14px;padding:14px 16px;border:1.5px solid var(--rule);border-radius:8px;cursor:pointer;background:var(--white);transition:border-color .15s,background .15s}
+  .opt:hover{border-color:var(--teal);background:#F7FAFA}
+  .opt.sel{border-color:var(--teal);background:#E8F4F4}
+  .opt input{margin-top:3px;accent-color:var(--teal)}
+  .opt .otitle{font-size:14px;font-weight:700;color:var(--ink)}
+  .opt .odesc{font-size:12.5px;color:var(--inkSoft);margin-top:2px}
+
+  .row{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:10px;flex-wrap:wrap}
+  .btn{font-family:inherit;font-size:14px;font-weight:700;padding:11px 22px;border-radius:6px;border:0;cursor:pointer;letter-spacing:0.5px}
+  .btn-primary{background:var(--teal);color:var(--white)}
+  .btn-primary:hover{background:var(--tealDark)}
+  .btn-primary:disabled{background:#9DB7B8;cursor:not-allowed}
+  .btn-ghost{background:transparent;color:var(--inkSoft);border:1px solid var(--rule)}
+  .btn-ghost:hover{color:var(--ink);border-color:var(--inkSoft)}
+
+  .ksa{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--inkSoft)}
+  .toggle{position:relative;width:38px;height:20px;background:var(--rule);border-radius:10px;cursor:pointer;transition:background .2s}
+  .toggle.on{background:var(--teal)}
+  .toggle::after{content:'';position:absolute;width:16px;height:16px;background:var(--white);border-radius:50%;top:2px;left:2px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .toggle.on::after{left:20px}
+
+  .result{display:none}
+  .result.show{display:block}
+  .reshead{background:var(--teal);color:var(--white);padding:22px 28px;border-radius:8px 8px 0 0}
+  .reshead .lbl{font-size:11px;font-weight:700;letter-spacing:6px;opacity:.9}
+  .reshead h2{margin:6px 0 0;font-size:26px}
+  .resbody{background:var(--white);border:1px solid var(--rule);border-top:0;border-radius:0 0 8px 8px;padding:24px 28px}
+
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0 22px}
+  .pill{padding:14px 16px;border:1px solid var(--rule);border-radius:8px;background:#FAFBFC}
+  .pill .plbl{font-size:10px;font-weight:700;letter-spacing:4px;margin-bottom:4px}
+  .pill .pval{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:4px;line-height:1.2}
+  .pill .prationale{font-size:12px;color:var(--inkSoft)}
+  .pill.teal .plbl{color:var(--teal)} .pill.teal{border-left:4px solid var(--teal)}
+  .pill.orange .plbl{color:var(--orange)} .pill.orange{border-left:4px solid var(--orange)}
+  .pill.navy .plbl{color:var(--navy)} .pill.navy{border-left:4px solid var(--navy)}
+
+  h3.section{font-size:13px;font-weight:700;color:var(--orange);letter-spacing:5px;margin:18px 0 10px}
+  .watch{list-style:none;padding:0;margin:0}
+  .watch li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:13.5px;color:var(--ink)}
+  .watch li:last-child{border-bottom:0}
+  .watch .num{font-weight:700;color:var(--orange);min-width:24px}
+
+  .ksabanner{background:#FFF7E8;border:1px dashed var(--orange);border-radius:6px;padding:14px 16px;margin:14px 0 0;font-size:13px;color:var(--ink)}
+  .ksabanner b{color:var(--orange)}
+
+  footer{margin-top:30px;padding:20px 0;border-top:1px solid var(--rule);font-size:12px;color:var(--inkSoft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+  @media(max-width:680px){
+    h1{font-size:26px} .sub{font-size:16px}
+    .grid3{grid-template-columns:1fr}
+    .card{padding:20px}
+    header{padding:24px 20px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="series">THE DEVELOPER'S CONTRACT PLAYBOOK</div>
+    <div class="partmark">PART 01 :: INTERACTIVE TOOL</div>
+    <h1>Procurement Strategy Advisor</h1>
+    <p class="sub">Eight questions, one recommended strategy.</p>
+    <p class="tag">Answer the eight questions below for a real project. You'll get a recommended packaging, delivery method, risk profile, and three watch-outs specific to your combination.</p>
+  </header>
+
+  <div class="progress" id="progress"></div>
+
+  <div id="quiz"></div>
+
+  <div class="result" id="result">
+    <div class="reshead">
+      <div class="lbl">YOUR RECOMMENDED STRATEGY</div>
+      <h2 id="resHeadline">...</h2>
+    </div>
+    <div class="resbody">
+      <p style="font-size:14px;color:var(--inkSoft);margin:0 0 8px;font-style:italic">Based on the four decisions, here is what fits your project profile:</p>
+
+      <div class="grid3">
+        <div class="pill teal">
+          <div class="plbl">PACKAGING</div>
+          <div class="pval" id="rPackaging">...</div>
+          <div class="prationale" id="rPackagingWhy">...</div>
+        </div>
+        <div class="pill orange">
+          <div class="plbl">DELIVERY METHOD</div>
+          <div class="pval" id="rDelivery">...</div>
+          <div class="prationale" id="rDeliveryWhy">...</div>
+        </div>
+        <div class="pill navy">
+          <div class="plbl">RISK PROFILE</div>
+          <div class="pval" id="rRisk">...</div>
+          <div class="prationale" id="rRiskWhy">...</div>
+        </div>
+      </div>
+
+      <div id="ksaBlock" style="display:none" class="ksabanner">
+        <b>KSA OVERLAY :: </b><span id="ksaNote">...</span>
+      </div>
+
+      <h3 class="section">THREE WATCH-OUTS FOR YOUR COMBINATION</h3>
+      <ul class="watch" id="watchList"></ul>
+
+      <div class="row" style="margin-top:24px">
+        <button class="btn btn-ghost" onclick="restart()">Start over</button>
+        <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span><b>Thamer AlMujalli</b> · PMO-CP · PMI-CP · PMP · P6</span>
+    <span>The Developer's Contract Playbook · Part 1 of 5</span>
+  </footer>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    id:"projectType", label:"PROJECT TYPE",
+    q:"What kind of project is this?",
+    help:"Sector context shapes which delivery methods are realistic.",
+    options:[
+      {v:"residential", t:"Residential development", d:"Compounds, towers, mixed-use residential blocks"},
+      {v:"commercial",  t:"Commercial, retail, or hospitality", d:"Offices, malls, hotels, F&B"},
+      {v:"infrastructure", t:"Infrastructure or civil works", d:"Roads, utilities, district works"},
+      {v:"industrial", t:"Industrial, process, or specialised", d:"Logistics, plants, data centres, healthcare"}
+    ]
+  },
+  {
+    id:"designReady", label:"DESIGN AT TENDER",
+    q:"How complete is the design when you go to market?",
+    help:"This is the single biggest driver of delivery method.",
+    options:[
+      {v:"concept",   t:"Concept only", d:"Brief, massing, indicative scope. Around 10 to 20 percent design"},
+      {v:"schematic", t:"Schematic or DD", d:"Layouts and key systems defined. Around 30 to 50 percent"},
+      {v:"ifc",       t:"IFC (Issued for Construction)", d:"Fully detailed and coordinated. Around 80 to 100 percent"}
+    ]
+  },
+  {
+    id:"schedule", label:"SCHEDULE PRESSURE",
+    q:"How much schedule pressure does the project carry?",
+    help:"Public commitments, financing milestones, opening dates.",
+    options:[
+      {v:"flexible",  t:"Flexible", d:"Quality and cost rank above speed"},
+      {v:"firm",      t:"Firm milestone", d:"Defined target with a reasonable buffer"},
+      {v:"aggressive",t:"Aggressive or fixed opening", d:"Vision 2030 milestone, public delivery date, financing close"}
+    ]
+  },
+  {
+    id:"costCertainty", label:"COST CERTAINTY",
+    q:"How much cost certainty do you need at award?",
+    help:"What the funders, board, or shareholders need to see.",
+    options:[
+      {v:"high",     t:"High. Fixed price required", d:"No variation tolerance from board or funders"},
+      {v:"moderate", t:"Moderate. Defensible budget", d:"Variations expected within a contingency envelope"},
+      {v:"open",     t:"Open-book preferred", d:"Transparency over fixed price"}
+    ]
+  },
+  {
+    id:"riskAppetite", label:"RISK APPETITE",
+    q:"What is the owner's appetite for carrying risk?",
+    help:"This is your real philosophical answer to Decision 3.",
+    options:[
+      {v:"transfer",  t:"Transfer maximum risk to the contractor", d:"Pay the premium, sleep at night"},
+      {v:"share",     t:"Share by who manages it best", d:"Negotiated, mature, requires capability on both sides"},
+      {v:"retain",    t:"Retain risk where the owner controls it", d:"Owner-supplied design, owner-led PMO"}
+    ]
+  },
+  {
+    id:"ownerCapability", label:"OWNER PMO CAPABILITY",
+    q:"What is your owner-side delivery capability?",
+    help:"Be honest. This is Decision 4.",
+    options:[
+      {v:"lean",        t:"Lean. Small team, limited CA experience", d:"3 to 8 people, generalist roles"},
+      {v:"established", t:"Established PMO", d:"Defined controls, schedule, cost, risk functions"},
+      {v:"mature",      t:"Mature, multi-project PMO", d:"Portfolio-level, EVM, P6, full CA bench"}
+    ]
+  },
+  {
+    id:"specialisation", label:"SCOPE SPECIALISATION",
+    q:"How specialised are the works?",
+    help:"Specialised packages often need to be procured directly to ensure quality.",
+    options:[
+      {v:"standard",  t:"Standard works", d:"Conventional buildings or civils"},
+      {v:"mixed",     t:"Mixed. Main works plus specialists", d:"MEP-heavy, façades, fitout, lifts"},
+      {v:"highly",    t:"Highly specialised", d:"Process equipment, theming, ICT, healthcare or medical, hospitality FF&E"}
+    ]
+  },
+  {
+    id:"market", label:"MARKET CONDITIONS",
+    q:"What is the contracting market doing right now?",
+    help:"In KSA, tier-1 contractor capacity has been the binding constraint for several Vision 2030 cycles.",
+    options:[
+      {v:"competitive", t:"Competitive. Buyers' market", d:"Multiple credible bidders, healthy pricing"},
+      {v:"normal",      t:"Normal", d:"Adequate supply, stable pricing"},
+      {v:"constrained", t:"Constrained. Scarce capacity", d:"Tier-1 contractors fully booked, premium pricing, long lead times"}
+    ]
+  }
+];
+
+let answers = {};
+let cur = 0;
+let ksaMode = false;
+
+function buildProgress(){
+  const el = document.getElementById('progress');
+  el.innerHTML = QUESTIONS.map((_,i)=>{
+    let cls = 'pdot';
+    if(i<cur) cls += ' done';
+    else if(i===cur) cls += ' curr';
+    return `<div class="${cls}"></div>`;
+  }).join('');
+}
+
+function renderQ(){
+  if(cur >= QUESTIONS.length){ return showResult(); }
+  document.getElementById('result').classList.remove('show');
+  buildProgress();
+  const Q = QUESTIONS[cur];
+  const sel = answers[Q.id];
+
+  const html = `
+    <div class="card">
+      <div class="qlabel">QUESTION ${cur+1} OF ${QUESTIONS.length} :: ${Q.label}</div>
+      <h2 class="qtitle">${Q.q}</h2>
+      <p class="qhelp">${Q.help}</p>
+      <div class="opts">
+        ${Q.options.map(o=>`
+          <label class="opt ${sel===o.v?'sel':''}" onclick="pick('${Q.id}','${o.v}')">
+            <input type="radio" name="${Q.id}" value="${o.v}" ${sel===o.v?'checked':''}>
+            <div>
+              <div class="otitle">${o.t}</div>
+              <div class="odesc">${o.d}</div>
+            </div>
+          </label>
+        `).join('')}
+      </div>
+      <div class="row">
+        <div class="ksa">
+          <span>KSA mode</span>
+          <div class="toggle ${ksaMode?'on':''}" onclick="toggleKSA()" title="Apply KSA / Vision 2030 overlay to the result"></div>
+          <span style="opacity:.7">REGA · Mostadam · Vision 2030</span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost" onclick="back()" ${cur===0?'disabled style="visibility:hidden"':''}>Back</button>
+          <button class="btn btn-primary" onclick="next()" ${!sel?'disabled':''}>${cur===QUESTIONS.length-1?'See my strategy':'Next'}</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('quiz').innerHTML = html;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function pick(id,v){ answers[id]=v; renderQ(); }
+function next(){ cur++; renderQ(); }
+function back(){ if(cur>0){ cur--; renderQ(); } }
+function toggleKSA(){ ksaMode = !ksaMode; renderQ(); }
+function restart(){ answers={}; cur=0; ksaMode=false; renderQ(); }
+
+// ============ RECOMMENDATION ENGINE ============
+function recommend(a){
+  // PACKAGING
+  let packaging, packagingWhy;
+  if(a.specialisation === 'highly' && a.ownerCapability !== 'lean'){
+    packaging = "Hybrid";
+    packagingWhy = "Main works packaged, with specialists procured directly so quality on critical scope doesn't dilute through subcontracting.";
+  } else if(a.specialisation === 'mixed' && a.ownerCapability === 'mature'){
+    packaging = "Hybrid";
+    packagingWhy = "A mature PMO can carry interface risk on the few packages where direct procurement adds the most value.";
+  } else if(a.ownerCapability === 'lean' || a.market === 'constrained'){
+    packaging = "Single-prime";
+    packagingWhy = "A lean owner team or a constrained market makes interface management cost more than it saves.";
+  } else {
+    packaging = "Single-prime";
+    packagingWhy = "Default to one accountable counterparty unless the case for splitting is strong and your team can administer it.";
+  }
+
+  // DELIVERY METHOD
+  let delivery, deliveryWhy;
+  if(a.designReady === 'ifc' && a.riskAppetite === 'retain'){
+    delivery = "Traditional (Design-Bid-Build)";
+    deliveryWhy = "Design is fully developed and the owner is comfortable carrying design risk. Lump sum or BoQ pricing fits.";
+  } else if(a.designReady === 'concept' && a.riskAppetite === 'transfer' && a.costCertainty === 'high'){
+    delivery = "EPC / Turnkey";
+    deliveryWhy = "Concept-only design plus high cost certainty plus risk transfer points to a single-point fixed price.";
+  } else if(a.designReady === 'schematic' && a.riskAppetite !== 'retain'){
+    delivery = "Design-Build";
+    deliveryWhy = "Schematic design is the sweet spot for design-build. The owner sets intent and the contractor completes it.";
+  } else if(a.costCertainty === 'open' && a.ownerCapability !== 'lean'){
+    delivery = "CM at-Risk";
+    deliveryWhy = "Open-book pricing with a GMP suits owners who want transparency without giving up the cost ceiling.";
+  } else if(a.designReady === 'concept' && a.schedule === 'aggressive'){
+    delivery = "EPC / Turnkey";
+    deliveryWhy = "An aggressive schedule on minimal design is the classic fixed-price EPC scenario, even with the premium.";
+  } else if(a.designReady === 'ifc'){
+    delivery = "Traditional (Design-Bid-Build)";
+    deliveryWhy = "With IFC drawings, traditional Red Book delivery gives the cleanest pricing and admin.";
+  } else {
+    delivery = "Design-Build";
+    deliveryWhy = "A practical default for partial design with moderate cost certainty needs.";
+  }
+
+  // RISK PROFILE
+  let risk, riskWhy;
+  if(a.riskAppetite === 'transfer'){
+    risk = "Transfer-heavy";
+    riskWhy = "Premium paid into the contract price in exchange for owner-side certainty.";
+  } else if(a.riskAppetite === 'share'){
+    risk = "Shared and negotiated";
+    riskWhy = "Risks allocated to whichever party is best placed to manage them. Demands mature CA on both sides.";
+  } else {
+    risk = "Owner-retained";
+    riskWhy = "Lower contract price, larger owner contingency. Works only where the owner controls the cause.";
+  }
+
+  // WATCH-OUTS, three combination-specific risks
+  const watch = [];
+
+  if(a.ownerCapability === 'lean' && (packaging === "Hybrid" || a.specialisation === 'highly')){
+    watch.push("Owner capability is lean but the recommended structure carries interface risk. Either upskill the PMO before tender, or simplify the packaging.");
+  }
+
+  if(a.schedule === 'aggressive' && a.designReady === 'concept'){
+    watch.push("Aggressive schedule on concept-only design is a variation factory. Either freeze a basis-of-design before tender, or accept EPC pricing.");
+  }
+
+  if(a.riskAppetite === 'transfer' && a.market === 'constrained'){
+    watch.push("Transferring maximum risk in a constrained market means a very thin bid list at a heavy premium. Plan for a negotiated approach with shortlisted tier-1 contractors.");
+  }
+
+  if(a.costCertainty === 'high' && a.designReady === 'concept' && a.riskAppetite !== 'transfer'){
+    watch.push("High cost certainty on concept-only design without transferring risk is a contradiction. Something has to give, and it usually gives mid-project as variations.");
+  }
+
+  if(a.specialisation === 'highly' && packaging === "Single-prime"){
+    watch.push("Highly specialised scope inside a single-prime contract often gets diluted through subcontracting. Consider naming or directly procuring the specialist scope.");
+  }
+
+  if(a.riskAppetite === 'retain' && a.ownerCapability === 'lean'){
+    watch.push("Retaining risk requires owner controls. A lean PMO retaining risk is just absorbing it without actually managing it.");
+  }
+
+  if(a.costCertainty === 'open' && a.ownerCapability === 'lean'){
+    watch.push("Open-book pricing demands an owner team that can verify costs in real time. A lean PMO will not have the bandwidth to do this rigorously.");
+  }
+
+  if(delivery.startsWith("EPC") && a.designReady === 'ifc'){
+    watch.push("Pushing IFC-level design into an EPC kills its main benefit. The contractor will requote against your design rather than own it.");
+  }
+
+  if(ksaMode){
+    watch.push("KSA specific: confirm REGA, Balady, NWC, and Saudi Energy permitting paths are mapped to the schedule baseline before tender, not after award.");
+  }
+
+  if(watch.length < 3){
+    watch.push("Confirm the contract form (Part 3 of this series) actually matches this strategy. Strategy and form mismatches surface as disputes later.");
+  }
+  if(watch.length < 3){
+    watch.push("Map every interface in your packaging plan to a named owner-side coordinator before issuing the RFP.");
+  }
+  if(watch.length < 3){
+    watch.push("Pressure-test the schedule against permitting and utility lead times before locking the milestone dates into the contract.");
+  }
+
+  let ksaNote = "";
+  if(ksaMode){
+    const notes = [];
+    if(a.schedule === 'aggressive')   notes.push("Vision 2030 milestone calendars often demand EPC-style certainty even when the design isn't ready.");
+    if(a.market === 'constrained')    notes.push("Tier-1 contractor scarcity makes single-prime more viable than the open market would suggest.");
+    if(a.specialisation === 'highly') notes.push("Specialised KSA scope (district cooling, healthcare, ICT) is usually directly procured and named.");
+    if(a.ownerCapability !== 'mature') notes.push("Saudization and HRSD requirements add real load on the owner team. Staff up before tender, not after.");
+    ksaNote = notes.length ? notes.join(" ") : "Vision 2030 schedule discipline and audit-readiness apply to every contract package. The file you build during procurement is the file the regulator reads later.";
+  }
+
+  return { packaging, packagingWhy, delivery, deliveryWhy, risk, riskWhy, watch:watch.slice(0,3), ksaNote };
+}
+
+function showResult(){
+  document.getElementById('quiz').innerHTML = '';
+  const r = recommend(answers);
+  document.getElementById('resHeadline').textContent = `${r.packaging} :: ${r.delivery}`;
+  document.getElementById('rPackaging').textContent = r.packaging;
+  document.getElementById('rPackagingWhy').textContent = r.packagingWhy;
+  document.getElementById('rDelivery').textContent = r.delivery;
+  document.getElementById('rDeliveryWhy').textContent = r.deliveryWhy;
+  document.getElementById('rRisk').textContent = r.risk;
+  document.getElementById('rRiskWhy').textContent = r.riskWhy;
+
+  const wl = document.getElementById('watchList');
+  wl.innerHTML = r.watch.map((w,i)=>`<li><span class="num">0${i+1}</span><span>${w}</span></li>`).join('');
+
+  const kb = document.getElementById('ksaBlock');
+  if(ksaMode && r.ksaNote){
+    kb.style.display = 'block';
+    document.getElementById('ksaNote').textContent = r.ksaNote;
+  } else {
+    kb.style.display = 'none';
+  }
+
+  document.getElementById('progress').innerHTML = QUESTIONS.map(()=>`<div class="pdot done"></div>`).join('');
+
+  document.getElementById('result').classList.add('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+renderQ();
+</script>
+</body>
+</html>
